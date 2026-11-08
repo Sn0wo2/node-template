@@ -1,0 +1,44 @@
+{
+  "name": "node-template",
+  "version": "0.1.0",
+  "description": "A Node.js project template",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sn0wo2/node-template.git"
+  },
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
+  "bin": {
+    "node-template": "./build/index.js"
+  },
+  "files": [
+    "build",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node build/index.js",
+    "lint": "biome check --error-on-warnings .",
+    "lint:fix": "biome check --write --error-on-warnings .",
+    "check": "tsc --noEmit",
+    "test": "node --test",
+    "build": "bun build ./src/index.ts --target=node --format=esm --outdir=build",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const path of ['build', 'dist']) rmSync(path, { recursive: true, force: true });\"",
+    "security": "bun audit --registry=https://registry.npmjs.org",
+    "ci": "bun run lint && bun run check && bun run test && bun run build && bun run security",
+    "release": "goreleaser release --clean",
+    "release:dry": "goreleaser release --clean --snapshot"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "@types/node": "^24",
+    "typescript": "^7.0.2"
+  }
+}
