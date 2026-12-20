@@ -6,21 +6,16 @@ before:
     - bun run build
 
 builds:
-  - id: app
-    skip: true
+  - skip: true
 
 archives:
-  - id: app
-    meta: true
+  - meta: true
     name_template: "{{ .ProjectName }}_{{ .Version }}"
     formats: [tar.gz, zip]
     files:
       - build/**
       - package.json
       - LICENSE
-
-checksum:
-  name_template: checksums.txt
 
 dockers_v2:
   - images:
@@ -45,6 +40,9 @@ dockers_v2:
       org.opencontainers.image.version: "{{ .Version }}"
       org.opencontainers.image.revision: "{{ .Commit }}"
       org.opencontainers.image.created: "{{ .Date }}"
+
+checksum:
+  name_template: checksums.txt
 
 snapshot:
   version_template: "{{ .Version }}-next"
