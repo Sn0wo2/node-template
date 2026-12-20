@@ -1,0 +1,5 @@
+name: node-template
+
+services:
+  app:
+    image: ghcr.io/sn0wo2/node-template:${TAG:-latest}
