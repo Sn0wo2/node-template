@@ -12,6 +12,9 @@ on:
       snapshot:
         description: Build a snapshot without bumping, tagging, or publishing
         type: boolean
+      chocolatey_only:
+        description: Push the existing release's Chocolatey package
+        type: boolean
 
 permissions: {}
 
@@ -21,6 +24,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: ${{ !inputs.chocolatey_only }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -95,8 +99,6 @@ jobs:
         run: bun install --frozen-lockfile
 
       - uses: Sn0wo2/actions/goreleaser-setup@v1
-        with:
-          chocolatey: false
 
       - uses: goreleaser/goreleaser-action@v7
         with:
@@ -112,6 +114,9 @@ jobs:
           path: |
             dist/*.tar.gz
             dist/*.zip
+            dist/*.nupkg
+            dist/winget/manifests/**/*.yaml
+            dist/scoop/bucket/*.json
             dist/*checksums.txt
             dist/artifacts.json
             dist/metadata.json
@@ -147,7 +152,6 @@ jobs:
 
       - uses: Sn0wo2/actions/goreleaser-setup@v1
         with:
-          chocolatey: false
           login: true
 
       - uses: goreleaser/goreleaser-action@v7
@@ -156,3 +160,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: v${{ needs.prepare.outputs.version }}
+          SCOOP_TOKEN: ${{ secrets.SCOOP_TOKEN }}
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+
+  chocolatey:
+    if: ${{ inputs.chocolatey_only && !inputs.snapshot }}
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: Sn0wo2/actions/chocolatey-push@v1
+        with:
+          version: ${{ inputs.version }}
+          api-key: ${{ secrets.CHOCOLATEY_API_KEY }}

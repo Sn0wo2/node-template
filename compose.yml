@@ -1,5 +1,5 @@
-name: node-template
+name: bun-template
 
 services:
   app:
-    image: ghcr.io/sn0wo2/node-template:${TAG:-latest}
+    image: ghcr.io/sn0wo2/bun-template:${TAG:-latest}

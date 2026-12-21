@@ -1,14 +1,21 @@
 version: 2
-project_name: node-template
+project_name: bun-template
 
 before:
   hooks:
     - bun run build
 
 builds:
-  - skip: true
+  - builder: bun
+    main: src/index.ts
+    targets: [windows-x64-baseline]
 
 archives:
+  - id: windows
+    formats: [zip]
+    files:
+      - LICENSE
+
   - meta: true
     name_template: "{{ .ProjectName }}_{{ .Version }}"
     formats: [tar.gz, zip]
@@ -17,18 +24,65 @@ archives:
       - package.json
       - LICENSE
 
+scoops:
+  - description: A Bun project template
+    homepage: https://github.com/Sn0wo2/bun-template
+    license: Apache-2.0
+    commit_author:
+      name: github-actions[bot]
+      email: 41898282+github-actions[bot]@users.noreply.github.com
+    skip_upload: '{{ if index .Env "SCOOP_TOKEN" }}auto{{ else }}true{{ end }}'
+    repository:
+      owner: Sn0wo2
+      name: situla
+      token: '{{ .Env.SCOOP_TOKEN }}'
+    directory: bucket
+
+winget:
+  - publisher: Sn0wo2
+    short_description: A Bun project template
+    homepage: https://github.com/Sn0wo2/bun-template
+    publisher_url: https://github.com/Sn0wo2
+    publisher_support_url: https://github.com/Sn0wo2/bun-template/issues
+    license: Apache-2.0
+    license_url: https://github.com/Sn0wo2/bun-template/blob/main/LICENSE
+    skip_upload: '{{ if index .Env "WINGET_TOKEN" }}auto{{ else }}true{{ end }}'
+    repository:
+      owner: Sn0wo2
+      name: winget-pkgs
+      token: '{{ .Env.WINGET_TOKEN }}'
+      pull_request:
+        enabled: true
+        base:
+          owner: microsoft
+          name: winget-pkgs
+          branch: master
+
+chocolateys:
+  - project_url: https://github.com/Sn0wo2/bun-template
+    project_source_url: https://github.com/Sn0wo2/bun-template
+    package_source_url: https://github.com/Sn0wo2/bun-template/blob/main/.goreleaser.yml
+    bug_tracker_url: https://github.com/Sn0wo2/bun-template/issues
+    license_url: https://github.com/Sn0wo2/bun-template/blob/main/LICENSE
+    owners: Sn0wo2
+    authors: Sn0wo2
+    summary: A Bun project template
+    description: A Bun project template.
+    tags: bun typescript cli
+    release_notes: https://github.com/Sn0wo2/bun-template/releases/tag/{{ .Tag }}
+    api_key: '{{ if not .Prerelease }}{{ index .Env "CHOCOLATEY_API_KEY" }}{{ end }}'
+
 dockers_v2:
-  - images:
+  - extra_files:
+      - build
+      - package.json
+      - LICENSE
+    images:
       - ghcr.io/sn0wo2/{{ .ProjectName }}
     tags:
       - "v{{ .Version }}"
       - "{{ if not .Prerelease }}latest{{ end }}"
       - "beta-latest"
-    platforms: [linux/amd64, linux/arm64]
-    extra_files:
-      - build
-      - package.json
-      - LICENSE
     flags:
       - '{{ if eq (index .Env "GITHUB_ACTIONS") "true" }}--cache-from=type=gha,version=2,scope={{ .ProjectName }}{{ end }}'
       - '{{ if eq (index .Env "GITHUB_ACTIONS") "true" }}--cache-to=type=gha,version=2,mode=max,scope={{ .ProjectName }},ignore-error=true{{ end }}'
@@ -77,6 +131,8 @@ changelog:
       order: 999
 
 release:
+  extra_files:
+    - glob: dist/*.nupkg
   prerelease: auto
   replace_existing_artifacts: true
   header: |

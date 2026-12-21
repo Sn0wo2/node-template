@@ -61,7 +61,7 @@ jobs:
     uses: Sn0wo2/actions/.github/workflows/autofix.yml@v1
     with:
       changed: ${{ needs.check.outputs.autofix }}
-      name: node
+      name: bun
       body: Automated Oxlint and Oxfmt fixes from CI
     secrets:
       AUTOFIX_TOKEN: ${{ secrets.AUTOFIX_TOKEN }}

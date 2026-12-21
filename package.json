@@ -1,12 +1,12 @@
 {
-  "name": "node-template",
-  "version": "0.1.0",
-  "description": "A Node.js project template",
+  "name": "bun-template",
+  "version": "0.0.0",
+  "description": "𝟎𝒘𝒐's personal Bun template!",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sn0wo2/node-template.git"
+    "url": "git+https://github.com/Sn0wo2/bun-template.git"
   },
   "engines": {
     "node": ">=26"
@@ -15,7 +15,7 @@
     "#src/*": "./src/*.ts"
   },
   "bin": {
-    "node-template": "./build/index.js"
+    "bun-template": "./build/index.js"
   },
   "files": [
     "build",
