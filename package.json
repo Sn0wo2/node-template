@@ -8,9 +8,8 @@
     "type": "git",
     "url": "git+https://github.com/Sn0wo2/node-template.git"
   },
-  "packageManager": "bun@1.4.4",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "imports": {
     "#src/*": "./src/*.ts"
@@ -25,8 +24,8 @@
   "scripts": {
     "dev": "node --watch src/index.ts",
     "start": "node build/index.js",
-    "lint": "biome check --error-on-warnings .",
-    "lint:fix": "biome check --write --error-on-warnings .",
+    "lint": "oxlint --type-aware --deny-warnings && oxfmt --check",
+    "lint:fix": "oxlint --type-aware --fix --deny-warnings && oxfmt --write",
     "check": "tsc --noEmit",
     "test": "node --test",
     "build": "bun build ./src/index.ts --target=node --format=esm --outdir=build",
@@ -37,8 +36,10 @@
     "release:dry": "goreleaser release --clean --snapshot"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.5",
-    "@types/node": "^24",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "typescript": "^7.1.2"
   }
 }
