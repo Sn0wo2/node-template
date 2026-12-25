@@ -43,6 +43,8 @@ jobs:
 
       - &setup_pnpm
         uses: pnpm/action-setup@v6
+        with:
+          cache: true
 
       - name: Sync package version
         id: sync
@@ -65,7 +67,7 @@ jobs:
       - name: Check the release candidate
         if: steps.release.outputs.skip != 'true' && steps.ci.outputs.reused != 'true'
         run: |
-          pnpm install
+          pnpm install --frozen-lockfile
           pnpm run ci
 
       - uses: Sn0wo2/actions/release-tag@v1
@@ -93,7 +95,7 @@ jobs:
       - *setup_pnpm
 
       - &install
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - uses: Sn0wo2/actions/goreleaser-setup@v1
         with:
@@ -121,7 +123,7 @@ jobs:
             dist/artifacts.json
             dist/metadata.json
           compression-level: 0
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
 
   release:
