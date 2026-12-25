@@ -1,12 +1,12 @@
 {
   "compilerOptions": {
     "module": "NodeNext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "lib": ["ES2026"],
     "types": ["node"],
-    "noEmit": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "allowImportingTsExtensions": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
@@ -19,5 +19,5 @@
     "allowUnusedLabels": false,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "vite.config.ts"]
 }

@@ -12,9 +12,6 @@ on:
       snapshot:
         description: Build a snapshot without bumping, tagging, or publishing
         type: boolean
-      chocolatey_only:
-        description: Push the existing release's Chocolatey package
-        type: boolean
 
 permissions: {}
 
@@ -24,7 +21,6 @@ concurrency:
 
 jobs:
   prepare:
-    if: ${{ !inputs.chocolatey_only }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,12 +36,13 @@ jobs:
           version: ${{ inputs.version || github.ref_name }}
           snapshot: ${{ inputs.snapshot }}
 
-      - uses: actions/setup-node@v7
+      - &setup_node
+        uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
 
-      - &setup_bun
-        uses: oven-sh/setup-bun@v2
+      - &setup_pnpm
+        uses: pnpm/action-setup@v6
 
       - name: Sync package version
         id: sync
@@ -53,9 +50,8 @@ jobs:
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          npm pkg set "version=$VERSION"
-          bun install
-          if ! git diff --quiet -- package.json bun.lock; then
+          pnpm pkg set "version=$VERSION"
+          if ! git diff --quiet -- package.json; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -69,15 +65,15 @@ jobs:
       - name: Check the release candidate
         if: steps.release.outputs.skip != 'true' && steps.ci.outputs.reused != 'true'
         run: |
-          bun install --frozen-lockfile
-          bun run ci
+          pnpm install
+          pnpm run ci
 
       - uses: Sn0wo2/actions/release-tag@v1
         id: tag
         if: *bump
         with:
           version: ${{ steps.release.outputs.version }}
-          paths: package.json bun.lock
+          paths: package.json
 
   snapshot:
     needs: prepare
@@ -93,12 +89,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - *setup_bun
+      - *setup_node
+      - *setup_pnpm
 
       - &install
-        run: bun install --frozen-lockfile
+        run: pnpm install
 
       - uses: Sn0wo2/actions/goreleaser-setup@v1
+        with:
+          chocolatey: false
 
       - uses: goreleaser/goreleaser-action@v7
         with:
@@ -107,16 +106,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: v${{ needs.prepare.outputs.version }}
 
+      - uses: Sn0wo2/actions/podman@v1
+
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: release-snapshot
           path: |
+            build/index.js
+            build/index.js.map
             dist/*.tar.gz
             dist/*.zip
-            dist/*.nupkg
-            dist/winget/manifests/**/*.yaml
-            dist/scoop/bucket/*.json
             dist/*checksums.txt
             dist/artifacts.json
             dist/metadata.json
@@ -135,42 +135,27 @@ jobs:
     steps:
       - *checkout
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-
-      - *setup_bun
+      - *setup_node
+      - *setup_pnpm
 
       - *install
 
-      - run: bun run build
+      - run: pnpm run build
 
-      - uses: JS-DevTools/npm-publish@v4
-        with:
-          access: public
-          tag: ${{ contains(needs.prepare.outputs.version, '-') && 'next' || 'latest' }}
+      - run: pnpm publish --no-git-checks --tag ${{ contains(needs.prepare.outputs.version, '-') && 'next' || 'latest' }}
 
       - uses: Sn0wo2/actions/goreleaser-setup@v1
         with:
+          chocolatey: false
           login: true
 
       - uses: goreleaser/goreleaser-action@v7
         with:
-          args: release --clean --skip=validate
+          args: release --clean --skip=before,validate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: v${{ needs.prepare.outputs.version }}
-          SCOOP_TOKEN: ${{ secrets.SCOOP_TOKEN }}
-          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
-          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
 
-  chocolatey:
-    if: ${{ inputs.chocolatey_only && !inputs.snapshot }}
-    runs-on: windows-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: Sn0wo2/actions/chocolatey-push@v1
+      - uses: Sn0wo2/actions/podman@v1
         with:
-          version: ${{ inputs.version }}
-          api-key: ${{ secrets.CHOCOLATEY_API_KEY }}
+          push: true

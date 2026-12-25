@@ -1,12 +1,15 @@
 {
-  "name": "bun-template",
+  "name": "node-template",
   "version": "0.0.0",
-  "description": "𝟎𝒘𝒐's personal Bun template!",
+  "description": "𝟎𝒘𝒐's personal Node.js template!",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sn0wo2/bun-template.git"
+    "url": "git+https://github.com/Sn0wo2/node-template.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=26"
@@ -15,31 +18,29 @@
     "#src/*": "./src/*.ts"
   },
   "bin": {
-    "bun-template": "./build/index.js"
+    "node-template": "./build/index.js"
   },
   "files": [
-    "build",
-    "LICENSE"
+    "build/index.js",
+    "build/index.js.map"
   ],
   "scripts": {
     "dev": "node --watch src/index.ts",
-    "start": "node build/index.js",
-    "lint": "oxlint --type-aware --deny-warnings && oxfmt --check",
-    "lint:fix": "oxlint --type-aware --fix --deny-warnings && oxfmt --write",
-    "check": "tsc --noEmit",
-    "test": "node --test",
-    "build": "bun build ./src/index.ts --target=node --format=esm --outdir=build",
+    "start": "node --enable-source-maps build/index.js",
+    "lint": "vp lint --deny-warnings",
+    "lint:fix": "vp check --deny-warnings --fix",
+    "check": "vp check --deny-warnings",
+    "test": "vp test run",
+    "build": "vp pack",
     "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const path of ['build', 'dist']) rmSync(path, { recursive: true, force: true });\"",
-    "security": "bun audit --registry=https://registry.npmjs.org",
-    "ci": "bun run lint && bun run check && bun run test && bun run build && bun run security",
+    "security": "pnpm audit --registry=https://registry.npmjs.org/",
+    "ci": "vp check --deny-warnings && vp test run && vp pack && pnpm run security",
     "release": "goreleaser release --clean",
     "release:dry": "goreleaser release --clean --snapshot"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.1.2000",
-    "typescript": "^7.1.2"
-  }
+    "vite-plus": "^1.12.0"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

@@ -29,30 +29,30 @@ jobs:
         with:
           node-version-file: .node-version
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: pnpm/action-setup@v6
 
-      - run: bun install
+      - run: pnpm install
 
-      - name: Apply lint fixes
+      - name: Check types and apply lint fixes
         id: lint
         continue-on-error: true
-        run: bun run lint:fix
+        run: pnpm run lint:fix
 
-      - uses: Sn0wo2/actions/lint-fixes@v1
+      - name: Save lint fixes
+        uses: Sn0wo2/actions/lint-fixes@v1
         id: patch
         if: ${{ !cancelled() }}
         with:
           outcome: ${{ steps.lint.outcome }}
 
-      - run: bun run check
+      - run: pnpm run test
 
-      - run: bun run test
+      - run: pnpm run build
 
-      - run: bun run build
-
-      - run: bun run security
+      - run: pnpm run security
 
   autofix:
+    name: Autofix
     needs: check
     if: >-
       !cancelled() && needs.check.outputs.autofix != '' &&
@@ -62,9 +62,10 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: Sn0wo2/actions/autofix@v1
+      - name: Update autofix pull request
+        uses: Sn0wo2/actions/autofix@v1
         with:
-          name: bun
-          body: Automated Oxlint and Oxfmt fixes from CI
+          name: node
+          body: Automated Vite+ fixes from CI
           changed: ${{ needs.check.outputs.autofix }}
           token: ${{ secrets.AUTOFIX_TOKEN || github.token }}
