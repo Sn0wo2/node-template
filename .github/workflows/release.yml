@@ -113,6 +113,7 @@ jobs:
           chocolatey: false
           skip: before
           extra-files: |
+            package.json
             build/index.js
             build/index.js.map
 
