@@ -108,6 +108,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: v${{ needs.prepare.outputs.version }}
 
+      - uses: Sn0wo2/actions/zstd-zip@v1
+
       - uses: Sn0wo2/actions/podman@v1
 
       - uses: actions/upload-artifact@v7
@@ -117,7 +119,7 @@ jobs:
           path: |
             build/index.js
             build/index.js.map
-            dist/*.tar.gz
+            dist/*.tar.zst
             dist/*.zip
             dist/*checksums.txt
             dist/artifacts.json
@@ -157,6 +159,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: v${{ needs.prepare.outputs.version }}
+
+      - uses: Sn0wo2/actions/zstd-zip@v1
+        with:
+          tag: v${{ needs.prepare.outputs.version }}
 
       - uses: Sn0wo2/actions/podman@v1
         with:
