@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       snapshot:
-        description: Build a snapshot without bumping, tagging, or publishing
+        description: Build a snapshot without tagging or publishing
         type: boolean
 
 permissions: {}
@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    name: Prepare
+    runs-on: &linux ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
       actions: read
@@ -46,7 +47,7 @@ jobs:
         with:
           cache: true
 
-      - name: Sync package version
+      - name: Sync release version
         if: &bump ${{ !inputs.snapshot && steps.release.outputs.skip != 'true' }}
         env:
           VERSION: ${{ steps.release.outputs.version }}
@@ -85,9 +86,10 @@ jobs:
           paths: package.json
 
   snapshot:
+    name: Snapshot
     needs: prepare
     if: inputs.snapshot
-    runs-on: ubuntu-latest
+    runs-on: *linux
     permissions:
       contents: read
     steps:
@@ -118,9 +120,10 @@ jobs:
             build/index.js.map
 
   release:
+    name: Release
     needs: prepare
     if: ${{ !inputs.snapshot && needs.prepare.outputs.skip != 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: *linux
     permissions:
       contents: write
       packages: write

@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     name: Checks
-    runs-on: ubuntu-latest
+    runs-on: &linux ${{ vars.LINUX_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
     outputs:
@@ -35,7 +35,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Check types and apply lint fixes
+      - name: Apply lint fixes
         id: lint
         continue-on-error: true
         run: pnpm run lint:fix
@@ -60,7 +60,7 @@ jobs:
     if: >-
       !cancelled() && needs.check.outputs.autofix != '' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: *linux
     permissions:
       contents: write
       pull-requests: write
