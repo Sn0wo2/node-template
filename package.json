@@ -33,7 +33,7 @@
 		"test": "vp test run",
 		"build": "vp pack",
 		"clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; for (const path of ['build', 'dist']) rmSync(path, { recursive: true, force: true });\"",
-		"security": "pnpm audit --registry=https://registry.npmjs.org/",
+		"security": "pnpm audit",
 		"ci": "vp check --deny-warnings && vp test run && vp pack && pnpm run security",
 		"release": "goreleaser release --clean",
 		"release:dry": "goreleaser release --clean --snapshot"
