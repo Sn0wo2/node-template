@@ -21,7 +21,7 @@ archives:
       - LICENSE
 
 checksum:
-  extra_files:
+  extra_files: &files
     - glob: build/index.js
     - glob: build/index.js.map
   name_template: checksums.txt
@@ -59,9 +59,7 @@ changelog:
       order: 999
 
 release:
-  extra_files:
-    - glob: build/index.js
-    - glob: build/index.js.map
+  extra_files: *files
   prerelease: auto
   replace_existing_artifacts: true
   header: |
